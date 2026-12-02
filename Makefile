@@ -10,58 +10,58 @@
 #                                                                              #
 # **************************************************************************** #
 
-NAME = push_swap
-CHECKER = checker
+NAME		= push_swap
+BONUS_NAME	= checker
 
-SRCS = list.c\
-		action.c\
-		action2.c\
-		utils.c\
-		utils_1.c\
-		error.c\
-		utils_2.c\
-		ft_sort_2num.c\
-		ft_sort_3num.c\
-		ft_sort_4num.c\
-		main.c\
-		sort_all.c\
-		index.c\
-		action3.c\
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror -Iinclude
+RM			= rm -rf
+OBJ_DIR		= obj
 
-BONUS_SRC =	action_bonus.c\
-			action_bonus2.c\
-			action_bonus3.c\
-			utils.c\
-			utils_1.c\
-			error.c\
-			utils_2.c\
-			get_next_line.c\
-			list.c\
-			checker.c\
+SHARED_SRCS	= src/shared/stack.c \
+			  src/shared/stack_ops.c \
+			  src/shared/parse.c \
+			  src/shared/validate.c \
+			  src/shared/string_utils.c \
+			  src/shared/split.c
 
+SRCS		= $(SHARED_SRCS) \
+			  src/push_swap/main.c \
+			  src/push_swap/ops_swap_push.c \
+			  src/push_swap/ops_rotate.c \
+			  src/push_swap/sort_small.c \
+			  src/push_swap/chunks.c \
+			  src/push_swap/sort_large.c
 
-OBJS = $(SRCS:.c=.o)
-BONUS_OBJ = $(BONUS_SRC:.c=.o)
+BONUS_SRCS	= $(SHARED_SRCS) \
+			  src/checker/checker_bonus.c \
+			  src/checker/get_next_line_bonus.c
 
-CC = cc
-RM = rm -f
-CFLAGS = -Wall -Wextra -Werror
+HEADERS		= include/push_swap.h include/checker_bonus.h
+
+OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o)
+BONUS_OBJS	= $(BONUS_SRCS:%.c=$(OBJ_DIR)/%.o)
 
 all: $(NAME)
+
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+	$(CC) $(CFLAGS) $(OBJS) -o $@
 
-bonus: $(CHECKER)
-$(CHECKER) : $(BONUS_OBJ)
-	$(CC) $(CFLAGS) $(BONUS_OBJ) -o $(CHECKER)
+bonus: $(BONUS_NAME)
 
-%.o: %.c push_swap.h push_swap_bonus.h
-	$(CC) $(CFLAGS) -c $<
+$(BONUS_NAME): $(BONUS_OBJS)
+	$(CC) $(CFLAGS) $(BONUS_OBJS) -o $@
+
+$(OBJ_DIR)/%.o: %.c $(HEADERS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 clean:
-	$(RM) $(OBJS) $(BONUS_OBJ)
+	$(RM) $(OBJ_DIR)
 
 fclean: clean
-	$(RM) $(NAME) $(CHECKER)
+	$(RM) $(NAME) $(BONUS_NAME)
 
-re: fclean $(NAME) $(CHECKER)
+re: fclean all
 
+.PHONY: all bonus clean fclean re
